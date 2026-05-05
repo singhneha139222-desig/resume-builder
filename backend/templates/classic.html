@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<title>{{ r.personal.fullName or 'Resume' }}</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@400;500;600;700&family=IBM+Plex+Sans:wght@300;400;500;600;700&display=swap');
+@page { size: A4; margin: 16mm; }
+* { box-sizing: border-box; }
+html, body { margin: 0; padding: 0; font-family: 'IBM Plex Sans', sans-serif; color: #1C1B1A; font-size: 10.5pt; line-height: 1.5; background: #fff; }
+h1 { font-family: 'Cormorant Garamond', serif; font-size: 26pt; font-weight: 500; line-height: 1; margin: 0 0 4px; }
+.role { font-size: 11.5pt; color: #404040; margin-bottom: 4px; }
+.meta { font-size: 10pt; color: #525252; margin-top: 4px; margin-bottom: 12px; }
+.h2 { font-family: 'Cormorant Garamond', serif; font-weight: 600; font-size: 14pt; text-transform: uppercase; border-bottom: 1px solid #000; margin: 20px 0 8px; }
+.section { margin-bottom: 12px; }
+ul { margin: 4px 0 8px 20px; padding: 0; }
+li { margin-bottom: 2px; }
+.summary { margin: 6px 0; }
+.row { display: flex; justify-content: space-between; align-items: baseline; font-weight: bold; margin-bottom: 2px; }
+.row .left { font-weight: bold; }
+.row .right { font-weight: normal; font-size: 0.875rem; } /* 14px */
+.sub { font-size: 0.875rem; color: #525252; font-style: italic; margin-bottom: 2px; }
+.text-sm { font-size: 0.875rem; }
+.italic { font-style: italic; }
+.text-blue-600 { color: #2563eb; }
+.space-y-3 > div { margin-bottom: 12px; }
+</style>
+</head>
+<body>
+<h1>{{ r.personal.fullName or 'Your Name' }}</h1>
+{% if r.personal.title %}<div class="role">{{ r.personal.title }}</div>{% endif %}
+<div class="meta">
+  {% set meta_items = [] %}
+  {% if r.personal.email %}{% set _ = meta_items.append(r.personal.email) %}{% endif %}
+  {% if r.personal.phone %}{% set _ = meta_items.append(r.personal.phone) %}{% endif %}
+  {% if r.personal.location %}{% set _ = meta_items.append(r.personal.location) %}{% endif %}
+  {% if r.personal.website %}{% set _ = meta_items.append(r.personal.website) %}{% endif %}
+  {{ meta_items | join(' · ') }}
+</div>
+
+{% if r.personal.summary %}
+<div class="h2">Summary</div>
+<div class="summary">{{ r.personal.summary }}</div>
+{% endif %}
+
+{% if r.experience %}
+<div class="h2">Experience</div>
+<div class="space-y-3">
+{% for e in r.experience %}
+  <div>
+    <div class="row">
+      <div class="left">{{ e.role }}{% if e.company %} at {{ e.company }}{% endif %}</div>
+      <div class="right">{{ e.startDate }}{% if e.startDate and e.endDate %} - {% endif %}{{ e.endDate }}</div>
+    </div>
+    {% if e.location %}<div class="sub">{{ e.location }}</div>{% endif %}
+    {% if e.bullets %}<ul>{% for b in e.bullets %}{% if b %}<li>{{ b }}</li>{% endif %}{% endfor %}</ul>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if r.education %}
+<div class="h2">Education</div>
+<div class="space-y-3">
+{% for ed in r.education %}
+  <div>
+    <div class="row">
+      <div class="left">{{ ed.school }}</div>
+      <div class="right">{{ ed.startDate }}{% if ed.startDate and ed.endDate %} - {% endif %}{{ ed.endDate }}</div>
+    </div>
+    <div>{{ ed.degree }}{% if ed.degree and ed.field %} in {% endif %}{{ ed.field }}</div>
+    {% if ed.location or ed.details %}
+      <div class="sub">
+        {% set ed_meta = [] %}
+        {% if ed.location %}{% set _ = ed_meta.append(ed.location) %}{% endif %}
+        {% if ed.details %}{% set _ = ed_meta.append(ed.details) %}{% endif %}
+        {{ ed_meta | join(' · ') }}
+      </div>
+    {% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if r.projects %}
+<div class="h2">Projects</div>
+<div class="space-y-3">
+{% for p in r.projects %}
+  <div>
+    <div class="row">
+      <div class="left">{{ p.name }}{% if p.link %} <span style="font-weight:normal;font-size:0.875rem">({{ p.link }})</span>{% endif %}</div>
+      <div class="right italic">{{ p.tech }}</div>
+    </div>
+    {% if p.description %}<div style="margin-bottom:4px">{{ p.description }}</div>{% endif %}
+    {% if p.bullets %}<ul>{% for b in p.bullets %}<li>{{ b }}</li>{% endfor %}</ul>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if r.skills %}
+<div class="h2">Skills</div>
+<div>
+{% for s in r.skills %}
+  <div style="margin-bottom:4px"><strong>{{ s.category }}:</strong> {{ s['items'] | join(', ') }}</div>
+{% endfor %}
+</div>
+{% endif %}
+
+{% if r.certifications %}
+<div class="h2">Certifications</div>
+<div>
+{% for c in r.certifications %}
+  <div style="margin-bottom:8px">
+    <div class="row">
+      <div class="left">{{ c.name }}{% if c.issuer %} - {{ c.issuer }}{% endif %}</div>
+      <div class="right">{{ c.date }}</div>
+    </div>
+    {% if c.link %}<div class="text-sm text-blue-600">{{ c.link }}</div>{% endif %}
+  </div>
+{% endfor %}
+</div>
+{% endif %}
+</body>
+</html>

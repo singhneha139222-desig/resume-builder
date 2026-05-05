@@ -1,0 +1,3 @@
+/* shared base */
+@page { size: A4; margin: 14mm 14mm 14mm 14mm; }
+* { box-sizing: border-box; }
