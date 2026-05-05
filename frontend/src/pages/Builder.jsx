@@ -37,8 +37,26 @@ export default function Builder() {
     toast.success("Saved");
   };
   const handleExport = async () => { 
-    setTimeout(() => window.print(), 100);
-    toast.success("Please save as PDF in the print dialog"); 
+    const element = document.querySelector('.paper');
+    if (!element) {
+      toast.error("Preview not found");
+      return;
+    }
+    const name = (resume.personal?.fullName || resume.name || "resume").replace(/\s+/g, "_");
+    const opt = {
+      margin:       0,
+      filename:     `${name}.pdf`,
+      image:        { type: 'jpeg', quality: 0.98 },
+      html2canvas:  { scale: 2, useCORS: true, windowWidth: element.scrollWidth, windowHeight: element.scrollHeight },
+      jsPDF:        { unit: 'mm', format: 'a4', orientation: 'portrait' }
+    };
+    
+    toast.info("Generating PDF...");
+    import('html2pdf.js').then((html2pdf) => {
+      html2pdf.default().set(opt).from(element).save().then(() => {
+          toast.success("PDF downloaded successfully");
+      });
+    });
   };
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden bg-[#F9F8F6]">
