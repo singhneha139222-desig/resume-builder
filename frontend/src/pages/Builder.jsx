@@ -36,7 +36,10 @@ export default function Builder() {
     else { const created = await createResume(resume); setResumeId(created.id); navigate(`/builder/${created.id}`, { replace: true }); }
     toast.success("Saved");
   };
-  const handleExport = async () => { await exportPdf(resume); toast.success("PDF downloaded"); };
+  const handleExport = async () => { 
+    setTimeout(() => window.print(), 100);
+    toast.success("Please save as PDF in the print dialog"); 
+  };
   return (
     <div className="h-screen w-full flex flex-col overflow-hidden bg-[#F9F8F6]">
       <Toaster />
